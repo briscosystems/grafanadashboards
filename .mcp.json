@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "grafana": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "/workspaces/grafanadashboards/scripts/mcp-grafana-launch.sh"
+      ],
+      "env": {}
+    }
+  }
+}

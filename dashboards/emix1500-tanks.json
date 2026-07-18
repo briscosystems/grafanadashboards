@@ -1,0 +1,271 @@
+{
+  "uid": "emix1500-tanks",
+  "title": "eMix1500 — Tanks (Novelis CH-Sierre)",
+  "tags": ["novelis", "ch-sierre", "emix1500", "kss"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "5m",
+  "time": { "from": "now-7d", "to": "now" },
+  "templating": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "transparent": true,
+      "gridPos": { "h": 2, "w": 24, "x": 0, "y": 0 },
+      "options": { "mode": "html", "content": "<h2 style=\"color:#FFFFFF;background-color:#000000;font-size:24px;padding:4px 8px;\">eMix1500 — Novelis CH-Sierre</h2>" }
+    },
+
+    {
+      "id": 2,
+      "type": "state-timeline",
+      "title": "Mischer Status",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 2 },
+      "maxDataPoints": 300,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 80, "lineWidth": 0 },
+          "mappings": [
+            { "type": "value", "options": {
+              "waiting": { "text": "warten", "color": "#F2CC0C", "index": 0 },
+              "mixing": { "text": "mischen", "color": "#56A64B", "index": 1 },
+              "cleaning": { "text": "reinigen", "color": "#8AB8FF", "index": 2 },
+              "suspended": { "text": "manuell", "color": "#E02F44", "index": 3 },
+              "manual": { "text": "manuell", "color": "#E02F44", "index": 4 }
+            } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "#CCC", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": { "mergeValues": true, "showValue": "auto", "rowHeight": 0.8, "alignValue": "left", "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "$tag_name", "query": "SELECT last(\"debugMixerStatus\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" }
+      ]
+    },
+
+    {
+      "id": 3,
+      "type": "state-timeline",
+      "title": "Fehler- & Status-Flags",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 13, "w": 24, "x": 0, "y": 7 },
+      "maxDataPoints": 300,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 80, "lineWidth": 0 },
+          "mappings": [
+            { "type": "value", "options": { "true": { "text": "AKTIV", "color": "#E02F44", "index": 1 }, "false": { "text": "OK", "color": "#508642", "index": 0 } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "#508642", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": { "mergeValues": true, "showValue": "never", "rowHeight": 0.9, "alignValue": "left", "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Fehler aktiv — $tag_name", "query": "SELECT last(\"debugMixerHasError\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "B", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Not-Halt — $tag_name", "query": "SELECT last(\"debugMixerEmergencyStopActive\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "C", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Überdruck — $tag_name", "query": "SELECT last(\"debugMixerOverpressure\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "D", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Wasserdruck zu hoch — $tag_name", "query": "SELECT last(\"debugMixerWaterPressureTooHigh\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "E", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Leckage — $tag_name", "query": "SELECT last(\"debugMixerLeakage\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "F", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Ventilfehler — $tag_name", "query": "SELECT last(\"debugMixerVentileError\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "G", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Kein Wasser — $tag_name", "query": "SELECT last(\"debugMixerNoWater\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "H", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Kein Konzentrat — $tag_name", "query": "SELECT last(\"debugMixerNoConcentrate\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "I", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Aqua-Stop aktiv — $tag_name", "query": "SELECT last(\"debugMixerAquaStopActive\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "J", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Aqua-Stop Füllstand erreicht — $tag_name", "query": "SELECT last(\"debugMixerAquaStopLevelReached\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "K", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Füllstandsensor-Fehler — $tag_name", "query": "SELECT last(\"debugMixerLevelSensorError\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "L", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Hohe Feuchte — $tag_name", "query": "SELECT last(\"debugMixerHighHumidityError\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "M", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Umlaufvolumen unvollständig — $tag_name", "query": "SELECT last(\"debugMixerTravelVolumeDataIncomplete\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" }
+      ]
+    },
+
+    {
+      "id": 10,
+      "type": "text",
+      "transparent": true,
+      "gridPos": { "h": 2, "w": 12, "x": 0, "y": 20 },
+      "options": { "mode": "html", "content": "<h2 style=\"color:#FFFFFF;background-color:#000000;font-size:24px;padding:4px 8px;\">Combi-Grinder</h2>" }
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "transparent": true,
+      "gridPos": { "h": 2, "w": 12, "x": 12, "y": 20 },
+      "options": { "mode": "html", "content": "<h2 style=\"color:#FFFFFF;background-color:#000000;font-size:24px;padding:4px 8px;\">WR-Grinder</h2>" }
+    },
+
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Konzentration [%]",
+      "description": "debugMixerStartConcentration × 100. Soll 2.5 % ± 10 % (grün 2.25–2.75 %).",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 22 },
+      "maxDataPoints": 100,
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "yellow", "value": 2.0 }, { "color": "green", "value": 2.25 }, { "color": "yellow", "value": 2.75 }, { "color": "red", "value": 3.0 } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [ { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT last(\"debugMixerStartConcentration\")*100 FROM \"measurements\" WHERE (\"name\" = 'Combi-Grinder') AND $timeFilter" } ]
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Füllstand [cm]",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 4, "x": 4, "y": 22 },
+      "maxDataPoints": 100,
+      "fieldConfig": { "defaults": { "unit": "lengthcm", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [ { "color": "blue", "value": null } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [ { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT last(\"debugMixerLevelMeasured\") FROM \"measurements\" WHERE (\"name\" = 'Combi-Grinder') AND $timeFilter" } ]
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Nachmischkonz. [%]",
+      "description": "(Δ Konzentratvolumen × 100) / Δ Wasservolumen über den Zeitraum.",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 4, "x": 8, "y": 22 },
+      "maxDataPoints": 100,
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 5 }, { "color": "red", "value": 10 } ] } }, "overrides": [] },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [ { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT ((last(\"debugMixerVolumeMachineAbsoluteConcentrate\") - first(\"debugMixerVolumeMachineAbsoluteConcentrate\")) * 100) / (last(\"debugMixerVolumeMachineAbsoluteWater\") - first(\"debugMixerVolumeMachineAbsoluteWater\")) FROM \"measurements\" WHERE (\"name\" = 'Combi-Grinder') AND $timeFilter" } ]
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "Konzentration [%]",
+      "description": "debugMixerStartConcentration × 100. Soll 2.5 % ± 10 % (grün 2.25–2.75 %).",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 4, "x": 12, "y": 22 },
+      "maxDataPoints": 100,
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "yellow", "value": 2.0 }, { "color": "green", "value": 2.25 }, { "color": "yellow", "value": 2.75 }, { "color": "red", "value": 3.0 } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [ { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT last(\"debugMixerStartConcentration\")*100 FROM \"measurements\" WHERE (\"name\" = 'WR-Grinder') AND $timeFilter" } ]
+    },
+    {
+      "id": 24,
+      "type": "stat",
+      "title": "Füllstand [cm]",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 4, "x": 16, "y": 22 },
+      "maxDataPoints": 100,
+      "fieldConfig": { "defaults": { "unit": "lengthcm", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [ { "color": "blue", "value": null } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [ { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT last(\"debugMixerLevelMeasured\") FROM \"measurements\" WHERE (\"name\" = 'WR-Grinder') AND $timeFilter" } ]
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "Nachmischkonz. [%]",
+      "description": "(Δ Konzentratvolumen × 100) / Δ Wasservolumen über den Zeitraum.",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 22 },
+      "maxDataPoints": 100,
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 5 }, { "color": "red", "value": 10 } ] } }, "overrides": [] },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [ { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT ((last(\"debugMixerVolumeMachineAbsoluteConcentrate\") - first(\"debugMixerVolumeMachineAbsoluteConcentrate\")) * 100) / (last(\"debugMixerVolumeMachineAbsoluteWater\") - first(\"debugMixerVolumeMachineAbsoluteWater\")) FROM \"measurements\" WHERE (\"name\" = 'WR-Grinder') AND $timeFilter" } ]
+    },
+
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Konzentration — Verlauf",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 27 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "auto", "spanNulls": false } }, "overrides": [ { "matcher": { "id": "byName", "options": "Gemessen [%]" }, "properties": [ { "id": "custom.drawStyle", "value": "points" }, { "id": "custom.pointSize", "value": 8 }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } } ] } ] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT max(\"debugMixerStartConcentration\")*100 AS \"Konzentration [%]\" FROM \"measurements\" WHERE (\"name\" = 'Combi-Grinder') AND $timeFilter GROUP BY time($__interval) fill(none)" },
+        { "refId": "B", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT mean(\"debugMixerMeasuredConcentration\") AS \"Gemessen [%]\" FROM \"measurements\" WHERE (\"name\" = 'Combi-Grinder') AND $timeFilter GROUP BY time($__interval) fill(none)" }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Füllstand — Verlauf",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 27 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": { "defaults": { "unit": "lengthcm", "decimals": 1, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never", "spanNulls": false } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT max(\"debugMixerLevelMeasured\") AS \"Füllstand\" FROM \"measurements\" WHERE (\"name\" = 'Combi-Grinder') AND $timeFilter GROUP BY time($__interval) fill(none)" },
+        { "refId": "B", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT max(\"debugMixerLevelTravelVolume\") AS \"Reisevolumen\" FROM \"measurements\" WHERE (\"name\" = 'Combi-Grinder') AND $timeFilter GROUP BY time($__interval) fill(none)" }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "Konzentration — Verlauf",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 27 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "auto", "spanNulls": false } }, "overrides": [ { "matcher": { "id": "byName", "options": "Gemessen [%]" }, "properties": [ { "id": "custom.drawStyle", "value": "points" }, { "id": "custom.pointSize", "value": 8 }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } } ] } ] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT max(\"debugMixerStartConcentration\")*100 AS \"Konzentration [%]\" FROM \"measurements\" WHERE (\"name\" = 'WR-Grinder') AND $timeFilter GROUP BY time($__interval) fill(none)" },
+        { "refId": "B", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT mean(\"debugMixerMeasuredConcentration\") AS \"Gemessen [%]\" FROM \"measurements\" WHERE (\"name\" = 'WR-Grinder') AND $timeFilter GROUP BY time($__interval) fill(none)" }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Füllstand — Verlauf",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 27 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": { "defaults": { "unit": "lengthcm", "decimals": 1, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never", "spanNulls": false } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT max(\"debugMixerLevelMeasured\") AS \"Füllstand\" FROM \"measurements\" WHERE (\"name\" = 'WR-Grinder') AND $timeFilter GROUP BY time($__interval) fill(none)" },
+        { "refId": "B", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "query": "SELECT max(\"debugMixerLevelTravelVolume\") AS \"Reisevolumen\" FROM \"measurements\" WHERE (\"name\" = 'WR-Grinder') AND $timeFilter GROUP BY time($__interval) fill(none)" }
+      ]
+    },
+
+    {
+      "id": 40,
+      "type": "timeseries",
+      "title": "Temperatur & Feuchtigkeit",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 35 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 5, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byRegexp", "options": "/Feuchte.*/" }, "properties": [ { "id": "unit", "value": "humidity" }, { "id": "custom.axisPlacement", "value": "right" } ] },
+          { "matcher": { "id": "byRegexp", "options": "/Temp.*/" }, "properties": [ { "id": "unit", "value": "celsius" } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Temp — $tag_name", "query": "SELECT mean(\"internalTemperature\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(linear)" },
+        { "refId": "B", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Feuchte — $tag_name", "query": "SELECT mean(\"humidity\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(linear)" }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "timeseries",
+      "title": "Nachbefüllung gesamt seit Reset [Liter]",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 35 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": { "defaults": { "unit": "litre", "decimals": 1, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Wasser — $tag_name", "query": "SELECT last(\"debugMixerVolumeTotalSinceResetWater\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" },
+        { "refId": "B", "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" }, "rawQuery": true, "resultFormat": "time_series", "alias": "Konzentrat — $tag_name", "query": "SELECT last(\"debugMixerVolumeTotalSinceConcentrate\") FROM \"measurements\" WHERE (\"name\" =~ /Combi-Grinder|WR-Grinder/) AND $timeFilter GROUP BY time($__interval), \"name\" fill(previous)" }
+      ]
+    }
+  ]
+}

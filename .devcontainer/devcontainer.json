@@ -1,0 +1,18 @@
+{
+  "name": "grafanadashboards",
+  "build": { "dockerfile": "Dockerfile" },
+  "mounts": [
+    "source=${localWorkspaceFolder}/.claude-state,target=/home/node/.claude,type=bind,consistency=cached"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code"],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "forwardPorts": [3000],
+  "initializeCommand": "bash -c 'mkdir -p .claude-state/projects && touch .claude-state/.credentials.json && chmod 600 .claude-state/.credentials.json && [ -f $HOME/.claude/.credentials.json ] && cp $HOME/.claude/.credentials.json .claude-state/.credentials.json || true'",
+  "remoteUser": "node"
+}

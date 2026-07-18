@@ -1,0 +1,509 @@
+{
+  "uid": "emix1500-uebersicht",
+  "title": "eMix1500 — Übersicht (Novelis CH-Sierre)",
+  "tags": ["novelis", "ch-sierre", "emix1500", "kss"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "editable": true,
+  "refresh": "5m",
+  "time": { "from": "now-12h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "machine",
+        "label": "Maschine",
+        "type": "query",
+        "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+        "query": "SHOW TAG VALUES FROM \"measurements\" WITH KEY = \"name\"",
+        "refresh": 2,
+        "includeAll": false,
+        "multi": false,
+        "current": { "text": "Combi-Grinder", "value": "Combi-Grinder" },
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Betrieb & Konzentration",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Konzentration KSS (aktuell)",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 2.0 },
+              { "color": "green", "value": 2.25 },
+              { "color": "yellow", "value": 2.75 },
+              { "color": "red", "value": 3.0 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT last(\"concentrationKss\") FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Gemessene Konzentration",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "blue", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT last(\"debugMixerMeasuredConcentration\") FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Konzentration — Verlauf",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 1 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "min", "max"] } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"concentrationKss\") AS \"Konzentration KSS\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"debugMixerMeasuredConcentration\") AS \"Gemessen\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"debugMixerStartConcentration\") AS \"Startkonzentration\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "Füllstände & Volumen",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 11 }
+    },
+    {
+      "id": 11,
+      "type": "gauge",
+      "title": "Füllstand gemessen",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 12 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthcm",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 15 },
+              { "color": "green", "value": 30 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showThresholdMarkers": true },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT last(\"debugMixerLevelMeasured\") FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Füllstände — Verlauf",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 9, "x": 6, "y": 12 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"debugMixerLevelMeasured\") AS \"Füllstand gemessen\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"debugMixerLevelConcentrate\") AS \"Füllstand Konzentrat\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Volumen gesamt (Wasser / Konzentrat)",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 9, "x": 15, "y": 12 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "litre",
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last"] } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"totalWater\") AS \"Wasser gesamt\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"totalConcentrate\") AS \"Konzentrat gesamt\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "Umgebung",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 20 }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Feuchtigkeit",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 6, "w": 4, "x": 0, "y": 21 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "humidity",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT last(\"humidity\") FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Innentemperatur",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 6, "w": 4, "x": 4, "y": 21 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 10 },
+              { "color": "orange", "value": 45 },
+              { "color": "red", "value": 60 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT last(\"internalTemperature\") FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Umgebung — Verlauf",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 6, "w": 16, "x": 8, "y": 21 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 5, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Feuchtigkeit" }, "properties": [ { "id": "unit", "value": "humidity" } ] },
+          { "matcher": { "id": "byName", "options": "Innentemperatur" }, "properties": [ { "id": "unit", "value": "celsius" }, { "id": "custom.axisPlacement", "value": "right" } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"humidity\") AS \"Feuchtigkeit\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"internalTemperature\") AS \"Innentemperatur\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "row",
+      "title": "Fehler & Status",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 27 }
+    },
+    {
+      "id": 31,
+      "type": "state-timeline",
+      "title": "Fehler-/Status-Flags",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 28 },
+      "maxDataPoints": 300,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 80, "lineWidth": 0 },
+          "mappings": [
+            { "type": "value", "options": { "true": { "text": "AKTIV", "color": "red", "index": 1 }, "false": { "text": "OK", "color": "green", "index": 0 } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "options": { "mergeValues": true, "showValue": "never", "rowHeight": 0.9, "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT last(\"debugMixerHasError\") AS \"Fehler aktiv\", last(\"debugMixerEmergencyStopActive\") AS \"Not-Halt\", last(\"debugMixerLeakage\") AS \"Leckage\", last(\"debugMixerOverpressure\") AS \"Überdruck\", last(\"debugMixerPumpDisconnected\") AS \"Pumpe getrennt\", last(\"debugMixerNoWater\") AS \"Kein Wasser\", last(\"debugMixerNoConcentrate\") AS \"Kein Konzentrat\", last(\"debugMixerVentileError\") AS \"Ventilfehler\", last(\"debugMixerLevelSensorError\") AS \"Füllstandsensor-Fehler\", last(\"debugMixerHighHumidityError\") AS \"Hohe Feuchte\", last(\"debugMixerWaterPressureTooHigh\") AS \"Wasserdruck zu hoch\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "row",
+      "title": "Systemgesundheit",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 39 }
+    },
+    {
+      "id": 41,
+      "type": "timeseries",
+      "title": "Speicher",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 40 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last"] } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"memRss\") AS \"RSS\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"memHeapUsed\") AS \"Heap benutzt\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"memHeapTotal\") AS \"Heap gesamt\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "D",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"memAvailable\") AS \"Verfügbar\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "timeseries",
+      "title": "Load (5 min)",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 40 },
+      "maxDataPoints": 500,
+      "interval": "5m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT mean(\"loadAvg5\") AS \"Load 5m\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter GROUP BY time($__interval) fill(linear)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "type": "stat",
+      "title": "Uptime / Software",
+      "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 40 },
+      "fieldConfig": {
+        "defaults": { "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "System-Uptime" }, "properties": [ { "id": "unit", "value": "s" } ] },
+          { "matcher": { "id": "byName", "options": "Software-Version" }, "properties": [ { "id": "unit", "value": "short" }, { "id": "decimals", "value": 0 } ] }
+        ]
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "vertical",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT last(\"systemUptime\") AS \"System-Uptime\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "influxdb", "uid": "ffpgxcbli0o3ke" },
+          "query": "SELECT last(\"softwareVersion\") AS \"Software-Version\" FROM \"measurements\" WHERE (\"name\" =~ /^$machine$/) AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    }
+  ]
+}
